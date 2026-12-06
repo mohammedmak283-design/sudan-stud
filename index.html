@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>مُذاكرتي - المنهج السوداني</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --accent: #f59e0b;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #16a34a;
+      --danger: #dc2626;
+    }
+
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, sans-serif; margin: 0; padding: 0; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 85px; }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+    .header-top { display: flex; justify-content: space-between; align-items: center; }
+    .app-title { font-size: 1.2rem; font-weight: 800; }
+    .points-badge {
+      background: rgba(255,255,255,0.2);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 0.9rem;
+    }
+    .stage-bar {
+      margin-top: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(0,0,0,0.15);
+      padding: 6px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+    }
+    .stage-bar button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .install-banner {
+      display: none;
+      background: #064e3b;
+      color: #fff;
+      padding: 10px 16px;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.85rem;
+    }
+    .install-banner button {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .container { max-width: 720px; margin: 16px auto; padding: 0 14px; }
+    .section { display: none; }
+    .section.active { display: block; }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      border: 1px solid var(--border);
+    }
+    .card h2 { font-size: 1.1rem; margin-bottom: 10px; color: var(--primary-dark); }
+
+    .question-box { font-size: 1.05rem; font-weight: 700; margin-bottom: 14px; line-height: 1.6; }
+    .option-btn {
+      display: block;
+      width: 100%;
+      text-align: right;
+      padding: 12px 14px;
+      margin-bottom: 8px;
+      border: 2px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .option-btn.correct { background: #dcfce7; border-color: var(--success); color: var(--success); }
+    .option-btn.wrong { background: #fee2e2; border-color: var(--danger); color: var(--danger); }
+
+    .item-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--border);
+    }
+    .item-row:last-child { border-bottom: none; }
+    .item-info h4 { font-size: 0.98rem; font-weight: 700; }
+    .item-info span { font-size: 0.8rem; color: var(--muted); }
+    .btn {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+    }
+    .btn-outline { background: transparent; border: 1.5px solid var(--primary); color: var(--primary); }
+    .btn-downloaded { background: var(--success); }
+
+    .schedule-form { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; margin-bottom: 14px; }
+    .schedule-form input { padding: 9px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.9rem; }
+    .schedule-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f8fafc;
+      padding: 10px 12px;
+      border-radius: 8px;
+      margin-bottom: 8px;
+      border-right: 4px solid var(--primary);
+    }
+
+    .plans-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 12px 0; }
+    .plan-card { border: 2px solid var(--border); border-radius: 12px; padding: 14px; text-align: center; }
+    .plan-card.popular { border-color: var(--accent); background: #fffbeb; }
+    .plan-price { font-size: 1.15rem; font-weight: 800; color: var(--primary-dark); margin: 6px 0; }
+    .chat-box {
+      height: 220px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      background: #f8fafc;
+      margin-bottom: 10px;
+    }
+    .msg { padding: 8px 12px; border-radius: 10px; margin-bottom: 8px; max-width: 85%; font-size: 0.9rem; }
+    .msg.ai { background: #e2e8f0; color: var(--text); }
+    .msg.user { background: var(--primary); color: #fff; margin-right: auto; }
+    .chat-input-row { display: flex; gap: 8px; }
+    .chat-input-row input { flex: 1; padding: 10px; border: 1px solid var(--border); border-radius: 8px; }
+
+    nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: #fff;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 8px 0;
+      z-index: 100;
+    }
+    nav button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+    nav button.active { color: var(--primary); }
+    nav button span.icon { font-size: 1.2rem; }
+
+    .modal {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.6);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 200;
+      padding: 16px;
+    }
+    .modal.open { display: flex; }
+    .modal-content { background: #fff; padding: 20px; border-radius: 16px; width: 100%; max-width: 400px; }
+    .stage-choice {
+      width: 100%;
+      padding: 12px;
+      margin-top: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="install-banner" id="installBanner">
+  <span>📲 ثبّت التطبيق على هاتفك للعمل بدون إنترنت</span>
+  <button id="installBtn">تثبيت الآن</button>
+</div>
+
+<header>
+  <div class="header-top">
+    <div class="app-title">📚 مُذاكرتي (المنهج السوداني)</div>
+    <div class="points-badge">🏆 <span id="pointsDisplay">0</span> نقطة</div>
+  </div>
+  <div class="stage-bar">
+    <span>المرحلة: <strong id="currentStageName">ثالث ثانوي</strong></span>
+    <button onclick="openStageModal()">تغيير المرحلة</button>
+  </div>
+</header>
+
+<div class="container">
+  <div id="sec-challenge" class="section active">
+    <div class="card">
+      <h2>🎯 التحدي اليومي (كل إجابة صحيحة = 10 نقاط)</h2>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 12px;">
+        أسئلة مخصصة لمرحلتك الدراسية وتعمل بدون إنترنت.
+      </p>
+      <div id="quizContainer">
+        <div class="question-box" id="questionText">جاري تحميل السؤال...</div>
+        <div id="optionsContainer"></div>
+        <div id="quizFeedback" style="margin-top: 10px; font-weight: 700;"></div>
+        <button class="btn" id="nextQuestionBtn" style="margin-top: 12px; display: none;" onclick="loadNextQuestion()">السؤال التالي ⬅️</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="sec-books" class="section">
+    <div class="card">
+      <h2>📖 الكتب الدراسية (PDF)</h2>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">
+        حمّل الكتاب مرة واحدة بالإنترنت لتصفحه لاحقاً في أي وقت بدون إنترنت.
+      </p>
+      <div id="booksList"></div>
+    </div>
+  </div>
+
+  <div id="sec-exams" class="section">
+    <div class="card">
+      <h2>📝 بنك الامتحانات الشاملة</h2>
+      <p style="font-size: 0.85rem; color: var(--muted); margin-bottom: 10px;">
+        امتحانات السنوات السابقة ونماذج تجريبية لكل المواد.
+      </p>
+      <div id="examsList"></div>
+    </div>
+  </div>
+
+  <div id="sec-schedule" class="section">
+    <div class="card">
+      <h2>📅 جدول المذاكرة اليومي</h2>
+      <div class="schedule-form">
+        <input type="text" id="schedSubject" placeholder="اسم المادة (مثلاً: كيمياء)" />
+        <input type="time" id="schedTime" />
+        <button class="btn" onclick="addSchedule()">إضافة</button>
+      </div>
+      <div id="scheduleList"></div>
+    </div>
+  </div>
+
+  <div id="sec-ai" class="section">
+    <div class="card">
+      <h2>🤖 المساعد الذكي (AI)</h2>
+      <div id="subscriptionBanner"></div>
+
+      <div id="aiChatSection" style="display: none;">
+        <div class="chat-box" id="chatBox">
+          <div class="msg ai">أهلاً بك! أنا مساعدك الدراسي للمنهج السوداني. اسألني عن أي درس أو مسألة أو تلخيص.</div>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" id="aiPrompt" placeholder="اكتب سؤالك هنا..." />
+          <button class="btn" onclick="sendAiMessage()">إرسال</button>
+        </div>
+      </div>
+
+      <div id="plansSection">
+        <p style="font-size: 0.9rem; margin-bottom: 8px;">اشترك لتفعيل الشرح الذكي الفوري، تلخيص الدروس، وحل المسائل خطوة بخطوة:</p>
+        <div class="plans-grid">
+          <div class="plan-card">
+            <h3>الباقة الشهرية</h3>
+            <div class="plan-price">15,000 ج.س</div>
+            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">لمدة 30 يوماً</p>
+            <button class="btn" onclick="activateSub('شهرية (15,000 ج.س)')">اشتراك الآن</button>
+          </div>
+          <div class="plan-card popular">
+            <h3>الباقة السنوية 🔥</h3>
+            <div class="plan-price">125,000 ج.س</div>
+            <p style="font-size: 0.8rem; color: var(--muted); margin-bottom: 10px;">توفير طوال العام الدراسي</p>
+            <button class="btn" onclick="activateSub('سنوية (125,000 ج.س)')">اشتراك الآن</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<nav>
+  <button class="active" onclick="switchTab('challenge', this)"><span class="icon">🎯</span>التحدي</button>
+  <button onclick="switchTab('books', this)"><span class="icon">📖</span>الكتب</button>
+  <button onclick="switchTab('exams', this)"><span class="icon">📝</span>الامتحانات</button>
+  <button onclick="switchTab('schedule', this)"><span class="icon">📅</span>الجدول</button>
+  <button onclick="switchTab('ai', this)"><span class="icon">🤖</span>المساعد AI</button>
+</nav>
+
+<div class="modal" id="stageModal">
+  <div class="modal-content">
+    <h3 style="text-align: center; color: var(--primary-dark);">اختر مرحلتك الدراسية</h3>
+    <button class="stage-choice" onclick="selectStage('grade6', 'سادس أساس')">🎒 الصف السادس أساس</button>
+    <button class="stage-choice" onclick="selectStage('grade9', 'ثالث متوسط')">📘 الصف الثالث متوسط</button>
+    <button class="stage-choice" onclick="selectStage('grade12', 'ثالث ثانوي')">🎓 الصف الثالث ثانوي</button>
+  </div>
+</div>
+
+<script>
+  // تسجيل Service Worker للعمل بدون إنترنت (PWA)
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js')
+        .then(() => console.log('PWA Service Worker Registered'))
+        .catch((err) => console.log('SW registration failed:', err));
+    });
+  }
+
+  // زر تثبيت التطبيق على الشاشة الرئيسية
+  let deferredPrompt;
+  window.addEventListener('beforeinstallprompt', (e) => {
+    e.preventDefault();
+    deferredPrompt = e;
+    document.getElementById('installBanner').style.display = 'flex';
+  });
+
+  document.getElementById('installBtn').addEventListener('click', async () => {
+    if (deferredPrompt) {
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById('installBanner').style.display = 'none';
+    }
+  });
+
+  const curriculumData = {
+    grade6: {
+      name: "سادس أساس",
+      books: [
+        { id: "g6_math", title: "الرياضيات - سادس أساس", size: "12 MB", url: "#" },
+        { id: "g6_sci", title: "العلوم الطبيعية - سادس أساس", size: "15 MB", url: "#" },
+        { id: "g6_ar", title: "اللغة العربية - سادس أساس", size: "10 MB", url: "#" },
+        { id: "g6_en", title: "اللغة الإنجليزية (Smile 6)", size: "14 MB", url: "#" }
+      ],
+      exams: [
+        { id: "ex6_1", title: "امتحان الرياضيات التجريبي - سادس", year: "2025" },
+        { id: "ex6_2", title: "امتحان العلوم الشامل - سادس", year: "2025" }
+      ],
+      questions: [
+        { q: "ما هو ناتج ضرب 12 × 8؟", options: ["86", "96", "106", "88"], ans: 1 },
+        { q: "أي من الأعضاء التالية مسؤول عن ضخ الدم في جسم الإنسان؟", options: ["الرئتان", "القلب", "الكبد", "المعدة"], ans: 1 }
+      ]
+    },
+    grade9: {
+      name: "ثالث متوسط",
+      books: [
+        { id: "g9_math", title: "الرياضيات - ثالث متوسط", size: "18 MB", url: "#" },
+        { id: "g9_sci", title: "العلوم - ثالث متوسط", size: "20 MB", url: "#" },
+        { id: "g9_geo", title: "الجغرافيا والتاريخ - ثالث متوسط", size: "16 MB", url: "#" },
+        { id: "g9_ar", title: "قواعد النحو والأدب - ثالث متوسط", size: "11 MB", url: "#" }
+      ],
+      exams: [
+        { id: "ex9_1", title: "امتحان شهادة المرحلة المتوسطة - رياضيات", year: "2025" },
+        { id: "ex9_2", title: "امتحان شهادة المرحلة المتوسطة - علوم", year: "2025" }
+      ],
+      questions: [
+        { q: "إذا كان 2س + 4 = 14، فما قيمة س؟", options: ["3", "5", "7", "10"], ans: 1 },
+        { q: "ما هو الغاز الأكثر وفرة في الغلاف الجوي للأرض؟", options: ["الأكسجين", "ثاني أكسيد الكربون", "النيتروجين", "الهيدروجين"], ans: 2 }
+      ]
+    },
+    grade12: {
+      name: "ثالث ثانوي",
+      books: [
+        { id: "g12_chem", title: "الكيمياء - الصف الثالث ثانوي", size: "24 MB", url: "#" },
+        { id: "g12_phys", title: "الفيزياء - الصف الثالث ثانوي", size: "26 MB", url: "#" },
+        { id: "g12_math", title: "الرياضيات المتخصصة / الأساسية", size: "28 MB", url: "#" },
+        { id: "g12_ar", title: "قواعد النحو والأدب والبلاغة", size: "19 MB", url: "#" },
+        { id: "g12_en", title: "اللغة الإنجليزية (Spine 6)", size: "22 MB", url: "#" }
+      ],
+      exams: [
+        { id: "ex12_chem", title: "امتحان الشهادة السودانية - الكيمياء", year: "نموذج شامل" },
+        { id: "ex12_math", title: "امتحان الشهادة السودانية - الرياضيات", year: "نموذج شامل" },
+        { id: "ex12_en", title: "امتحان الشهادة السودانية - اللغة الإنجليزية", year: "نموذج شامل" }
+      ],
+      questions: [
+        { q: "في الكيمياء العضوية، الصيغة العامة للألكانات هي:", options: ["CnH2n", "CnH2n+2", "CnH2n-2", "CnHn"], ans: 1 },
+        { q: "وحدة قياس القوة في النظام الدولي (SI) هي:", options: ["الجول", "الواط", "النيوتن", "الباسكال"], ans: 2 },
+        { q: "مشتقة الدالة د(س) = س³ هي:", options: ["3س", "3س²", "س²", "2س³"], ans: 1 }
+      ]
+    }
+  };
+
+  let state = JSON.parse(localStorage.getItem('sudanStudyApp')) || {
+    stage: null,
+    points: 0,
+    downloadedBooks: [],
+    downloadedExams: [],
+    schedule: [],
+    aiSub: null
+  };
+
+  let currentQIndex = 0;
+  let answeredCurrent = false;
+
+  function saveState() {
+    localStorage.setItem('sudanStudyApp', JSON.stringify(state));
+    updateUI();
+  }
+
+  function openStageModal() { document.getElementById('stageModal').classList.add('open'); }
+  function selectStage(stageKey) {
+    state.stage = stageKey;
+    currentQIndex = 0;
+    document.getElementById('stageModal').classList.remove('open');
+    saveState();
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+    document.getElementById('sec-' + tabId).classList.add('active');
+    document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+
+  function updateUI() {
+    if (!state.stage) { openStageModal(); return; }
+    const data = curriculumData[state.stage];
+    document.getElementById('currentStageName').innerText = data.name;
+    document.getElementById('pointsDisplay').innerText = state.points;
+    renderQuestion();
+    renderBooks();
+    renderExams();
+    renderSchedule();
+    renderAI();
+  }
+
+  function renderQuestion() {
+    const questions = curriculumData[state.stage].questions;
+    const qObj = questions[currentQIndex % questions.length];
+    answeredCurrent = false;
+    document.getElementById('questionText').innerText = qObj.q;
+    document.getElementById('quizFeedback').innerText = '';
+    document.getElementById('nextQuestionBtn').style.display = 'none';
+    const optsDiv = document.getElementById('optionsContainer');
+    optsDiv.innerHTML = '';
+    qObj.options.forEach((opt, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'option-btn';
+      btn.innerText = opt;
+      btn.onclick = () => checkAnswer(idx, qObj.ans, btn);
+      optsDiv.appendChild(btn);
+    });
+  }
+
+  function checkAnswer(selected, correct, btnElement) {
+    if (answeredCurrent) return;
+    answeredCurrent = true;
+    const allBtns = document.querySelectorAll('.option-btn');
+    if (selected === correct) {
+      btnElement.classList.add('correct');
+      state.points += 10;
+      document.getElementById('quizFeedback').style.color = 'var(--success)';
+      document.getElementById('quizFeedback').innerText = '🎉 إجابة صحيحة! حصلت على +10 نقاط.';
+      saveState();
+    } else {
+      btnElement.classList.add('wrong');
+      allBtns[correct].classList.add('correct');
+      document.getElementById('quizFeedback').style.color = 'var(--danger)';
+      document.getElementById('quizFeedback').innerText = '❌ إجابة خاطئة، الإجابة الصحيحة موضحة بالأخضر.';
+    }
+    document.getElementById('nextQuestionBtn').style.display = 'inline-block';
+  }
+
+  function loadNextQuestion() { currentQIndex++; renderQuestion(); }
+
+  function renderBooks() {
+    const list = document.getElementById('booksList');
+    const books = curriculumData[state.stage].books;
+    list.innerHTML = books.map(b => {
+      const isDown = state.downloadedBooks.includes(b.id);
+      return `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${b.title}</h4>
+            <span>الحجم: ${b.size} • ${isDown ? 'محفوظ بدون إنترنت ✅' : 'يتطلب إنترنت للتحميل'}</span>
+          </div>
+          <button class="btn ${isDown ? 'btn-downloaded' : ''}" onclick="toggleDownloadBook('${b.id}', '${b.title}')">
+            ${isDown ? 'فتح الكتاب' : 'تنزيل PDF ⬇️'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleDownloadBook(id, title) {
+    if (!state.downloadedBooks.includes(id)) {
+      if (!navigator.onLine) { alert('يرجى الاتصال بالإنترنت لتنزيل الكتاب لأول مرة.'); return; }
+      state.downloadedBooks.push(id);
+      alert(`تم تنزيل "${title}" وحفظه في التطبيق للعمل بدون إنترنت!`);
+      saveState();
+    } else {
+      alert(`جاري فتح ملف PDF: ${title} (وضع عدم الاتصال)`);
+    }
+  }
+
+  function renderExams() {
+    const list = document.getElementById('examsList');
+    const exams = curriculumData[state.stage].exams;
+    list.innerHTML = exams.map(ex => {
+      const isDown = state.downloadedExams.includes(ex.id);
+      return `
+        <div class="item-row">
+          <div class="item-info">
+            <h4>${ex.title}</h4>
+            <span>${ex.year} • ${isDown ? 'متاح بدون إنترنت ✅' : 'متاح للتحميل'}</span>
+          </div>
+          <button class="btn ${isDown ? 'btn-downloaded' : 'btn-outline'}" onclick="toggleDownloadExam('${ex.id}', '${ex.title}')">
+            ${isDown ? 'بدء الحل' : 'تنزيل ⬇️'}
+          </button>
+        </div>
+      `;
+    }).join('');
+  }
+
+  function toggleDownloadExam(id, title) {
+    if (!state.downloadedExams.includes(id)) {
+      if (!navigator.onLine) { alert('يرجى الاتصال بالإنترنت لتنزيل الامتحان.'); return; }
+      state.downloadedExams.push(id);
+      alert(`تم حفظ "${title}" للعمل بدون إنترنت.`);
+      saveState();
+    } else {
+      alert(`فتح نموذج الامتحان: ${title}`);
+    }
+  }
+
+  function addSchedule() {
+    const subj = document.getElementById('schedSubject').value.trim();
+    const time = document.getElementById('schedTime').value;
+    if (!subj || !time) return alert('الرجاء كتابة اسم المادة وتحديد الوقت.');
+    state.schedule.push({ id: Date.now(), subj, time });
+    document.getElementById('schedSubject').value = '';
+    saveState();
+  }
+
+  function deleteSchedule(id) {
+    state.schedule = state.schedule.filter(item => item.id !== id);
+    saveState();
+  }
+
+  function renderSchedule() {
+    const list = document.getElementById('scheduleList');
+    if (state.schedule.length === 0) {
+      list.innerHTML = '<p style="color:var(--muted); font-size:0.85rem;">لا توجد حصص مضافة في جدولك بعد.</p>';
+      return;
+    }
+    list.innerHTML = state.schedule.map(s => `
+      <div class="schedule-item">
+        <div><strong>${s.subj}</strong> — <span>الساعة ${s.time}</span></div>
+        <button onclick="deleteSchedule(${s.id})" style="background:none; border:none; color:var(--danger); cursor:pointer; font-weight:700;">حذف</button>
+      </div>
+    `).join('');
+  }
+
+  function renderAI() {
+    const banner = document.getElementById('subscriptionBanner');
+    const chatSec = document.getElementById('aiChatSection');
+    const plansSec = document.getElementById('plansSection');
+    if (state.aiSub) {
+      banner.innerHTML = `<div style="background:#dcfce7; color:#166534; padding:10px; border-radius:8px; margin-bottom:10px; font-weight:700; font-size:0.85rem;">✅ مشترك في الباقة الـ ${state.aiSub}</div>`;
+      chatSec.style.display = 'block';
+      plansSec.style.display = 'none';
+    } else {
+      banner.innerHTML = `<div style="background:#fef3c7; color:#92400e; padding:10px; border-radius:8px; margin-bottom:10px; font-weight:700; font-size:0.85rem;">🔒 المساعد الذكي ميزة مدفوعة للمشتركين</div>`;
+      chatSec.style.display = 'none';
+      plansSec.style.display = 'block';
+    }
+  }
+
+  function activateSub(planName) {
+    if (confirm(`هل تريد تفعيل اشتراك الباقة الـ ${planName}؟`)) {
+      state.aiSub = planName;
+      saveState();
+    }
+  }
+
+  function sendAiMessage() {
+    const input = document.getElementById('aiPrompt');
+    const text = input.value.trim();
+    if (!text) return;
+    const chatBox = document.getElementById('chatBox');
+    chatBox.innerHTML += `<div class="msg user">${text}</div>`;
+    input.value = '';
+    setTimeout(() => {
+      chatBox.innerHTML += `<div class="msg ai">هذا رد تجريبي من المساعد الذكي حول "${text}". عند ربط مفتاح الـ API سيجيبك الذكاء الاصطناعي بشرح مفصل من المنهج السوداني!</div>`;
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }, 500);
+  }
+
+  updateUI();
+</script>
+</body>
+</html>
